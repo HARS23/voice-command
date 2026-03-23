@@ -1,0 +1,11 @@
+customtkinter
+python-dotenv
+requests
+groq
+sounddevice
+pyttsx3
+pyautogui
+pycaw
+comtypes
+pystray
+pillow
