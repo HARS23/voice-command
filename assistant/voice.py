@@ -32,8 +32,14 @@ class VoiceEngine:
         self.client = Groq(api_key=GROQ_API_KEY or None)
         self.audio_lock = threading.RLock()
         self.is_speaking = threading.Event()
-        self.tts_engine = pyttsx3.init()
-        self.tts_engine.setProperty("rate", 185)
+        self.tts_engine = None
+        self.tts_error: str | None = None
+
+        try:
+            self.tts_engine = pyttsx3.init()
+            self.tts_engine.setProperty("rate", 185)
+        except Exception as exc:
+            self.tts_error = str(exc)
 
     def record_to_wav(self, duration: float | None = None) -> Path:
         if not GROQ_API_KEY:
@@ -107,6 +113,8 @@ class VoiceEngine:
         return chunks
 
     def _speak_chunk(self, text: str) -> None:
+        if self.tts_engine is None:
+            raise RuntimeError(f"TTS unavailable: {self.tts_error or 'pyttsx3 initialization failed'}")
         try:
             with self.audio_lock:
                 self.is_speaking.set()
